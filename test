@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>한재혁 CLOUD</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #f5f6f8;
+    }
+
+    /* 상단 바 스타일 */
+    .topbar {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        padding: 0 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #e1e1e1;
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    /* 전체 레이아웃 */
+    .container {
+        display: flex;
+        height: calc(100vh - 52px);
+    }
+
+    /* 왼쪽 메뉴 */
+    .sidebar {
+        width: 230px;
+        background: #fff;
+        border-right: 1px solid #ddd;
+        padding-top: 20px;
+    }
+
+    .menu-title {
+        font-size: 14px;
+        color: #777;
+        padding-left: 20px;
+        margin-bottom: 10px;
+    }
+
+    .menu-item {
+        padding: 12px 20px;
+        cursor: pointer;
+        color: #333;
+        transition: 0.2s;
+        font-size: 15px;
+    }
+
+    .menu-item:hover {
+        background: #eef2f8;
+    }
+
+    .menu-item.active {
+        background: #dfe9ff;
+        font-weight: bold;
+    }
+
+    /* 메인 */
+    .main {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+    }
+
+    /* 그리드 */
+    .device-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    /* 기기 카드 */
+    .device-card {
+        background: #fff;
+        border-radius: 10px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        box-shadow: 0 2px 3px rgba(0,0,0,0.04);
+        cursor: pointer;
+        transition: 0.25s;
+    }
+
+    .device-card:hover {
+        box-shadow: 0 5px 12px rgba(0,0,0,0.12);
+        transform: translateY(-3px);
+    }
+
+    .device-name {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .device-id {
+        font-size: 13px;
+        color: #777;
+    }
+
+    /* 우측 상세 정보 패널 */
+    .detail-panel {
+        width: 380px;
+        border-left: 1px solid #ddd;
+        background: #fff;
+        padding: 20px;
+        display: none;
+        flex-direction: column;
+    }
+
+    .detail-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .screen-box {
+        width: 100%;
+        height: 220px;
+        background: #000;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+
+    .screen-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .detail-info {
+        margin-top: 10px;
+        font-size: 15px;
+    }
+</style>
+</head>
+<body>
+
+<!-- 상단바 -->
+<div class="topbar">한재혁의 cloud test</div>
+
+<div class="container">
+
+    <!-- 왼쪽 사이드 메뉴 -->
+    <div class="sidebar">
+        <div class="menu-title">장치 목록</div>
+        <div class="menu-item active">전체 장치</div>
+        <div class="menu-item">미등록 장치</div>
+        <div class="menu-item">공유된 장치</div>
+    </div>
+
+    <!-- 메인 -->
+    <div class="main">
+        <h2 style="margin-top:0;">내 장치</h2>
+
+        <div class="device-grid" id="deviceGrid">
+            <!-- JS에서 채워짐 -->
+        </div>
+    </div>
+
+    <!-- 오른쪽 상세 패널 -->
+    <div class="detail-panel" id="detailPanel">
+        <div class="detail-title" id="detailName">기기 이름</div>
+
+        <div class="screen-box">
+            <img id="detailScreen" src="">
+        </div>
+
+        <div class="detail-info" id="detailInfo"></div>
+    </div>
+
+</div>
+
+<script>
+    // 예시 기기 데이터
+    const devices = [
+        { name: "가상 장치 A", id: "D-384920", screen: "https://picsum.photos/id/1015/600/400" },
+        { name: "가상 장치 B", id: "D-593021", screen: "https://picsum.photos/id/1024/600/400" },
+        { name: "업무용 테스트폰", id: "D-120493", screen: "https://picsum.photos/id/1035/600/400" },
+        { name: "AI 연구 단말기", id: "D-884120", screen: "https://picsum.photos/id/1041/600/400" }
+    ];
+
+    const grid = document.getElementById("deviceGrid");
+    const panel = document.getElementById("detailPanel");
+
+    const detailName = document.getElementById("detailName");
+    const detailScreen = document.getElementById("detailScreen");
+    const detailInfo = document.getElementById("detailInfo");
+
+    // 기기 카드 생성
+    devices.forEach((d, idx) => {
+        const card = document.createElement("div");
+        card.className = "device-card";
+        card.innerHTML = `
+            <div class="device-name">${d.name}</div>
+            <div class="device-id">ID : ${d.id}</div>
+        `;
+
+        card.onclick = () => showDetail(d);
+
+        grid.appendChild(card);
+    });
+
+    // 상세 정보 표시
+    function showDetail(device) {
+        panel.style.display = "flex";
+        detailName.textContent = device.name;
+        detailScreen.src = device.screen;
+        detailInfo.innerHTML = `
+            <strong>기기 ID:</strong> ${device.id}<br><br>
+            <strong>등록 상태:</strong> 활성<br>
+            <strong>최근 접속:</strong> 5분 전<br>
+            <strong>기기 유형:</strong> 가상 단말기<br>
+        `;
+    }
+</script>
+
+</body>
+</html>
